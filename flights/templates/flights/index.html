@@ -1,9 +1,351 @@
 {% extends "flights/base.html" %}
 {% block content %}
-<h1>Flights</h1>
-<ul>
-{% for flight in flights %}
-<li>Flight {{flight.id}} : {{flight.origin}} to {{flight.destination}}</li>
-{% endfor %}
-</ul>
+
+<!-- Tab 1: Flights Dashboard -->
+<div id="dashboard-tab" class="tab-panel active">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1>Find Your Next <span class="gradient-text">Destination</span></h1>
+        <p>Explore flights, select your preferred seat, and secure your booking instantly.</p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="search-widget">
+        <form id="search-form" class="search-grid">
+            <div class="form-group">
+                <label for="search-origin">Origin Airport / City</label>
+                <select id="search-origin">
+                    <option value="">All Origins</option>
+                    {% for airport in airports %}
+                    <option value="{{ airport.code }}">{{ airport.city }} ({{ airport.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="search-dest">Destination Airport / City</label>
+                <select id="search-dest">
+                    <option value="">All Destinations</option>
+                    {% for airport in airports %}
+                    <option value="{{ airport.code }}">{{ airport.city }} ({{ airport.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-search">
+                Search Flights
+            </button>
+        </form>
+    </div>
+
+    <!-- Flight List -->
+    <div class="flights-section-title">
+        <h2>Available <span class="gradient-text">Flights</span></h2>
+        <span class="flight-count-badge">{{ flights|length }} available</span>
+    </div>
+
+    <div class="flights-grid">
+        {% for flight in flights %}
+        <div class="flight-card" 
+             data-flight-id="{{ flight.id }}"
+             data-flight-number="{{ flight.flight_number }}"
+             data-origin-code="{{ flight.origin.code }}"
+             data-origin-city="{{ flight.origin.city }}"
+             data-dest-code="{{ flight.destination.code }}"
+             data-dest-city="{{ flight.destination.city }}"
+             data-departure-time="{{ flight.departure_time|date:'Y-m-d H:i' }}"
+             data-price="{{ flight.price }}">
+             
+            <!-- Left Info -->
+            <div class="flight-info-left">
+                <span class="flight-number">{{ flight.flight_number }}</span>
+                <span class="flight-airline">✈ Nelo Airways</span>
+                <button class="btn-book-action" data-flight-id="{{ flight.id }}">Book Ticket</button>
+            </div>
+
+            <!-- Route Visual -->
+            <div class="route-container">
+                <div class="route-node">
+                    <span class="airport-code">{{ flight.origin.code }}</span>
+                    <span class="airport-city">{{ flight.origin.city }}</span>
+                </div>
+                <div class="route-line-container">
+                    <div class="route-line"></div>
+                    <span class="flight-duration">{{ flight.duration }} mins</span>
+                </div>
+                <div class="route-node">
+                    <span class="airport-code">{{ flight.destination.code }}</span>
+                    <span class="airport-city">{{ flight.destination.city }}</span>
+                </div>
+            </div>
+
+            <!-- Time Info -->
+            <div class="flight-time-details">
+                <span class="time-label">Departure</span>
+                <span class="time-value">{{ flight.departure_time|date:"D, d M Y" }}</span>
+                <span class="time-value" style="color: var(--accent-indigo);">{{ flight.departure_time|date:"H:i" }} UTC</span>
+            </div>
+
+            <!-- Price and capacity -->
+            <div class="price-details">
+                <span class="price-value">${{ flight.price }}</span>
+                <span class="seats-remaining ok">
+                    Capacity: {{ flight.capacity }} seats
+                </span>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--text-secondary); text-align: center; padding: 3rem;">No flights scheduled yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Tab 2: Passengers & Bookings -->
+<div id="passengers-tab" class="tab-panel">
+    <div class="dashboard-header">
+        <h1>Passenger <span class="gradient-text">Directory</span></h1>
+        <p>Manage passenger records and view their individual flight itineraries.</p>
+    </div>
+
+    <div class="admin-card">
+        <h2 style="margin-bottom: 1.5rem;">Registered Passengers</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for passenger in passengers %}
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem;">
+                <h3 style="color: var(--text-primary); margin-bottom: 0.8rem;">{{ passenger.first }} {{ passenger.last }}</h3>
+                <h4 style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.5px;">Booked Flights</h4>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;">
+                    {% for allocation in passenger.seat_allocations.all %}
+                    <li style="font-size: 0.9rem; color: var(--text-secondary); display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 0.3rem;">
+                        <span>✈ {{ allocation.flight.flight_number }} ({{ allocation.flight.origin.code }} to {{ allocation.flight.destination.code }})</span>
+                        <span style="color: var(--accent-purple); font-weight: 700;">Seat {{ allocation.seat_number }}</span>
+                    </li>
+                    {% empty %}
+                    <li style="font-size: 0.85rem; color: var(--text-muted);">No active flight bookings.</li>
+                    {% endfor %}
+                </ul>
+                {% if passenger.seat_allocations.all %}
+                <div style="margin-top: 1rem; text-align: right;">
+                    {% with first_alloc=passenger.seat_allocations.all|first %}
+                    <a href="/flights/boarding-pass/{{ first_alloc.id }}" class="btn-primary-small" style="font-size: 0.8rem; padding: 0.4rem 1rem;">View Boarding Pass</a>
+                    {% endwith %}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p style="color: var(--text-secondary);">No passengers registered yet. Book a flight to register passengers!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Tab 3: Staff Console -->
+<div id="admin-tab" class="tab-panel">
+    <div class="dashboard-header">
+        <h1>Staff <span class="gradient-text">Console</span></h1>
+        <p>Add new airports, schedule flights, and oversee the airline network.</p>
+    </div>
+
+    <div class="admin-grid">
+        <!-- Add Airport Card -->
+        <div class="admin-card">
+            <h2 style="margin-bottom: 1.5rem;">Add New Airport</h2>
+            <form action="/flights/admin/add-airport" method="POST" class="booking-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="airport-code">Airport Code (e.g. NBO, LAX)</label>
+                    <input type="text" name="code" id="airport-code" max_length="10" placeholder="LAX" required>
+                </div>
+                <div class="form-group">
+                    <label for="airport-city">Airport City</label>
+                    <input type="text" name="city" id="airport-city" placeholder="Los Angeles" required>
+                </div>
+                <button type="submit" class="btn-search" style="margin-top: 1rem;">Register Airport</button>
+            </form>
+        </div>
+
+        <!-- Add Flight Card -->
+        <div class="admin-card">
+            <h2 style="margin-bottom: 1.5rem;">Schedule New Flight</h2>
+            <form action="/flights/admin/add-flight" method="POST" class="booking-form">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="flight-number">Flight Number</label>
+                        <input type="text" name="flight_number" id="flight-number" placeholder="NL-202" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="flight-duration">Duration (Minutes)</label>
+                        <input type="number" name="duration" id="flight-duration" placeholder="360" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="flight-origin">Origin</label>
+                        <select name="origin" id="flight-origin" required>
+                            {% for airport in airports %}
+                            <option value="{{ airport.id }}">{{ airport.city }} ({{ airport.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="flight-dest">Destination</label>
+                        <select name="destination" id="flight-dest" required>
+                            {% for airport in airports %}
+                            <option value="{{ airport.id }}">{{ airport.city }} ({{ airport.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="flight-price">Ticket Price ($)</label>
+                        <input type="number" name="price" id="flight-price" step="0.01" placeholder="250.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="flight-capacity">Capacity</label>
+                        <input type="number" name="capacity" id="flight-capacity" value="150" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="flight-departure">Departure Time (UTC)</label>
+                    <input type="datetime-local" name="departure_time" id="flight-departure" required>
+                </div>
+                <button type="submit" class="btn-search" style="margin-top: 1rem;">Schedule Flight</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Modal (Seat Selection and Passenger details) -->
+<div id="booking-modal" class="modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-container">
+        <button class="modal-close">&times;</button>
+        
+        <!-- Left panel: Seat Map -->
+        <div class="modal-left">
+            <h2>Select Your <span class="gradient-text">Seat</span></h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                Flight: <strong id="modal-flight-num">--</strong> | Route: <strong id="modal-route">--</strong>
+            </p>
+            
+            <div class="seat-selector-container">
+                <div class="seat-legend">
+                    <div class="legend-item">
+                        <div class="legend-dot available"></div>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot occupied"></div>
+                        <span>Occupied</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot selected"></div>
+                        <span>Selected</span>
+                    </div>
+                </div>
+                
+                <div class="seat-grid" id="seat-grid-container">
+                    <!-- Javascript will dynamically inject seat buttons here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right panel: Booking details and Live Boarding Pass Preview -->
+        <div class="modal-right">
+            <div>
+                <h2>Passenger <span class="gradient-text">Details</span></h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                    Confirm your details and ticket pricing: <strong id="modal-price" style="color: var(--text-primary);">--</strong>
+                </p>
+
+                <form id="booking-form-el" action="/flights/book" method="POST" class="booking-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="flight_id" id="booking-flight-id">
+                    <input type="hidden" name="seat_number" id="selected-seat-input">
+                    
+                    <div class="passenger-options">
+                        <div class="form-group">
+                            <label for="pass-first">First Name</label>
+                            <input type="text" name="first" id="pass-first" placeholder="e.g. John" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pass-last">Last Name</label>
+                            <input type="text" name="last" id="pass-last" placeholder="e.g. Doe" required>
+                        </div>
+                    </div>
+                    
+                    <div id="seat-badge" style="display: none; margin-bottom: 1rem;">
+                        <span style="font-size: 0.9rem; color: var(--text-secondary);">Selected Seat:</span>
+                        <span id="seat-badge-value" class="selected-seat-badge">--</span>
+                    </div>
+
+                    <button type="submit" class="btn-search" style="width: 100%;">Confirm & Book Seat</button>
+                </form>
+            </div>
+
+            <!-- Live Ticket Preview -->
+            <div style="margin-top: 2rem;">
+                <h4 style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.8rem; letter-spacing: 0.5px;">Live Boarding Pass Preview</h4>
+                <div class="boarding-pass" style="transform: scale(0.9); transform-origin: top left; pointer-events: none;">
+                    <div class="bp-header">
+                        <span class="bp-logo">NeloFlies</span>
+                        <span class="bp-class">Economy</span>
+                    </div>
+                    <div class="bp-body" style="padding: 1.2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 0.8rem; margin-bottom: 0.8rem;">
+                            <div>
+                                <span class="bp-label">Passenger</span>
+                                <div id="bp-preview-name" class="bp-value" style="font-size: 0.95rem;">Passenger Name</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="bp-label">Flight</span>
+                                <div id="bp-preview-num" class="bp-value" style="font-size: 0.95rem;">--</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                            <div>
+                                <span class="bp-label" id="bp-preview-from-city">City</span>
+                                <div class="bp-value" id="bp-preview-from-code" style="font-size: 1.3rem;">---</div>
+                            </div>
+                            <span style="font-size: 1.1rem; color: #8b5cf6;">✈</span>
+                            <div style="text-align: right;">
+                                <span class="bp-label" id="bp-preview-to-city">City</span>
+                                <div class="bp-value" id="bp-preview-to-code" style="font-size: 1.3rem;">---</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span class="bp-label">Departure</span>
+                                <div id="bp-preview-time" class="bp-value" style="font-size: 0.85rem;">--</div>
+                            </div>
+                            <div>
+                                <span class="bp-label">Price</span>
+                                <div id="bp-preview-price" class="bp-value" style="font-size: 0.85rem;">--</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="bp-label">Seat</span>
+                                <div id="bp-preview-seat" class="bp-value" style="font-size: 1.1rem; color: #8b5cf6;">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal auto-open code logic injection helper -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const modal = document.getElementById("booking-modal");
+        // Update flight hidden inputs on book buttons
+        document.body.addEventListener("click", (e) => {
+            if (e.target.classList.contains("btn-book-action")) {
+                const flightId = e.target.getAttribute("data-flight-id");
+                document.getElementById("booking-flight-id").value = flightId;
+            }
+        });
+    });
+</script>
+
 {% endblock %}

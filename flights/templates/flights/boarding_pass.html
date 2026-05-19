@@ -1,0 +1,106 @@
+{% extends "flights/base.html" %}
+{% block content %}
+
+<div class="dashboard-header" style="margin-top: 2rem;">
+    <h1 style="color: var(--success);">Booking Confirmed!</h1>
+    <p>Your ticket is successfully issued. Please save your digital boarding pass.</p>
+</div>
+
+<div class="boarding-pass-wrapper">
+    <div class="boarding-pass">
+        <!-- Header -->
+        <div class="bp-header">
+            <div>
+                <span class="bp-logo">NeloFlies</span>
+                <span style="font-size: 0.85rem; color: rgba(255,255,255,0.7); display: block; margin-top: 0.2rem;">BOARDING PASS</span>
+            </div>
+            <span class="bp-class">Economy Class</span>
+        </div>
+        
+        <!-- Body -->
+        <div class="bp-body">
+            <!-- Row 1: Name and Flight number -->
+            <div class="bp-row-grid">
+                <div>
+                    <span class="bp-label">Passenger Name</span>
+                    <div class="bp-value">{{ allocation.passenger.first }} {{ allocation.passenger.last }}</div>
+                </div>
+                <div>
+                    <span class="bp-label">Flight Number</span>
+                    <div class="bp-value">{{ allocation.flight.flight_number }}</div>
+                </div>
+                <div>
+                    <span class="bp-label">Seat Assignment</span>
+                    <div class="bp-value" style="color: #8b5cf6; font-size: 1.3rem;">{{ allocation.seat_number }}</div>
+                </div>
+            </div>
+
+            <!-- Route Visualizer -->
+            <div class="bp-route-visual">
+                <div class="bp-airport">
+                    <span class="code">{{ allocation.flight.origin.code }}</span>
+                    <span class="city">{{ allocation.flight.origin.city }}</span>
+                </div>
+                <div class="bp-divider-line"></div>
+                <div class="bp-airport" style="text-align: right;">
+                    <span class="code">{{ allocation.flight.destination.code }}</span>
+                    <span class="city">{{ allocation.flight.destination.city }}</span>
+                </div>
+            </div>
+
+            <!-- Row 2: Date, Departure and boarding times -->
+            <div class="bp-row-grid">
+                <div>
+                    <span class="bp-label">Departure Date</span>
+                    <div class="bp-value">{{ allocation.flight.departure_time|date:"D, d M Y" }}</div>
+                </div>
+                <div>
+                    <span class="bp-label">Departure Time</span>
+                    <div class="bp-value">{{ allocation.flight.departure_time|date:"H:i" }} UTC</div>
+                </div>
+                <div>
+                    <span class="bp-label">Boarding Time</span>
+                    <div class="bp-value" style="color: var(--warning);">{{ boarding_time|date:"H:i" }} UTC</div>
+                </div>
+            </div>
+
+            <!-- Row 3: Gate, Ticket Price, Sequence -->
+            <div class="bp-row-grid" style="margin-bottom: 1.5rem;">
+                <div>
+                    <span class="bp-label">Terminal / Gate</span>
+                    <div class="bp-value">T2 / {{ gate }}</div>
+                </div>
+                <div>
+                    <span class="bp-label">Fare Paid</span>
+                    <div class="bp-value">${{ allocation.flight.price }}</div>
+                </div>
+                <div>
+                    <span class="bp-label">Booking ID</span>
+                    <div class="bp-value">#NF-{% widthratio allocation.id 1 1234 %}</div>
+                </div>
+            </div>
+
+            <!-- Footer: Barcode and disclaimer -->
+            <div class="bp-footer">
+                <div style="font-size: 0.75rem; color: #64748b; max-width: 320px;">
+                    <strong>IMPORTANT NOTICE:</strong> Please present this boarding pass at the gate 45 minutes prior to departure. Gate closes 15 minutes before takeoff.
+                </div>
+                <div class="barcode-container">
+                    <div class="barcode"></div>
+                    <span class="barcode-text">*NF{{ allocation.flight.flight_number }}{{ allocation.seat_number }}*</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 2rem; display: flex; justify-content: center; gap: 1.5rem;">
+    <button onclick="window.print()" class="btn-primary-small" style="background: var(--accent-gradient); font-size: 1rem; padding: 0.8rem 2rem;">
+        Print Boarding Pass
+    </button>
+    <a href="/flights/" class="btn-book-action" style="margin: 0; padding: 0.8rem 2rem; border-radius: 30px; font-size: 1rem;">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

@@ -1,13 +1,40 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flights</title>
+    <title>Nelo Flies | Premium Airline Booking</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'flights/style.css' %}">
 </head>
 <body>
-    <h2>Welcome to nelo flies</h2>
-    {% block context %}
-    {% endblock %}
+    <div class="glow-bg"></div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="logo" onclick="window.location.href='/flights/'">Nelo<span>Flies.</span></div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-tab="dashboard-tab">Search Flights</a>
+            <a href="#" class="nav-link" data-tab="passengers-tab">Passengers & Bookings</a>
+            <a href="#" class="nav-link btn-primary-small" data-tab="admin-tab">Staff Console</a>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 2rem 0; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; margin-top: 5rem;">
+        <p>&copy; 2026 Nelo Flies. Developed for premium air travel management.</p>
+    </footer>
+
+    <!-- JS -->
+    <script src="{% static 'flights/script.js' %}"></script>
 </body>
 </html>
