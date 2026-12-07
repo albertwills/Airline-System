@@ -4,7 +4,7 @@ Welcome to the **Nelo Flies** repository. This is a Django-based airline booking
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### 1. Prerequisites
 Ensure you have Python 3 installed. You will need Django to run this application:
